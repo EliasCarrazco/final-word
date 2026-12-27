@@ -1,4 +1,5 @@
 # Final Word
+https://eliascarrazco.github.io/final-word/
 
 A 1950s comic-style mystery clock party game built as a single self-contained HTML file (`index.html`).
 
