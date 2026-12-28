@@ -1405,7 +1405,11 @@
       </div>
 
       <div class="header-actions">
-        <button id="soundToggleBtn" class="icon-btn active" type="button" title="Toggle Sound">
+        <button id="musicToggleBtn" class="icon-btn active" type="button" title="Toggle Background Music">
+          <span id="musicIcon">🎵</span>
+          <span class="header-label" id="musicLabel">Music ON</span>
+        </button>
+        <button id="soundToggleBtn" class="icon-btn active" type="button" title="Toggle Sound Effects">
           <span id="soundIcon">🔊</span>
           <span class="header-label" id="soundLabel">Sound ON</span>
         </button>
@@ -1760,6 +1764,7 @@
       excludeHard: true,
       includeWild: true,
       soundOn: true,
+      musicOn: true,
 
       // Runtime state
       phase: 'SETUP', // SETUP | QUESTION_REVEAL | LETTER_SPIN | READY | RUNNING | PAUSED | TIME_UP
@@ -1797,6 +1802,9 @@
       setupView: document.getElementById('setupView'),
       gameView: document.getElementById('gameView'),
       roundPill: document.getElementById('roundPill'),
+      musicToggleBtn: document.getElementById('musicToggleBtn'),
+      musicIcon: document.getElementById('musicIcon'),
+      musicLabel: document.getElementById('musicLabel'),
       soundToggleBtn: document.getElementById('soundToggleBtn'),
       soundIcon: document.getElementById('soundIcon'),
       soundLabel: document.getElementById('soundLabel'),
@@ -1884,6 +1892,29 @@
 
       toast: document.getElementById('toast')
     };
+
+    // Background Music (Option 2: 1950s Mystery Spy Tick-Tock Jazz)
+    const bgmAudio = new Audio('audio/bgm.mp3');
+    bgmAudio.loop = true;
+    bgmAudio.preload = 'auto';
+    bgmAudio.volume = 0.28;
+    let bgmStartedOnce = false;
+
+    function startBgmIfAllowed() {
+      if (!state.musicOn) return;
+      bgmAudio.volume = state.phase === 'TIME_UP' ? 0.1 : 0.28;
+      bgmAudio.play().then(() => {
+        bgmStartedOnce = true;
+      }).catch(() => {});
+    }
+
+    function pauseBgm() {
+      bgmAudio.pause();
+    }
+
+    function syncBgmVolume() {
+      bgmAudio.volume = state.phase === 'TIME_UP' ? 0.1 : 0.28;
+    }
 
     // Audio Engine (Web Audio API - zero external files)
     let audioCtx = null;
@@ -2083,6 +2114,7 @@
         if (typeof parsed.excludeHard === 'boolean') state.excludeHard = parsed.excludeHard;
         if (typeof parsed.includeWild === 'boolean') state.includeWild = parsed.includeWild;
         if (typeof parsed.soundOn === 'boolean') state.soundOn = parsed.soundOn;
+        if (typeof parsed.musicOn === 'boolean') state.musicOn = parsed.musicOn;
         if (Array.isArray(parsed.students)) {
           state.students = parsed.students
             .filter(s => s && typeof s.name === 'string' && s.name.trim() && typeof s.points === 'number' && s.points > 0)
@@ -2100,6 +2132,7 @@
           excludeHard: state.excludeHard,
           includeWild: state.includeWild,
           soundOn: state.soundOn,
+          musicOn: state.musicOn,
           students: state.students
         }));
       } catch (_) {}
@@ -2157,6 +2190,11 @@
       const unused = Math.max(0, state.questions.length - state.usedIndices.length);
       els.bankSummary.textContent = `${state.questions.length} questions (${unused} unused)`;
       els.timerRangeBadge.textContent = `Hidden Timer: ${state.minSeconds}s – ${state.maxSeconds}s`;
+
+      els.musicToggleBtn.classList.toggle('active', state.musicOn);
+      els.musicToggleBtn.classList.toggle('muted', !state.musicOn);
+      els.musicIcon.textContent = state.musicOn ? '🎵' : '🔇';
+      els.musicLabel.textContent = state.musicOn ? 'Music ON' : 'Music OFF';
 
       els.soundToggleBtn.classList.toggle('active', state.soundOn);
       els.soundToggleBtn.classList.toggle('muted', !state.soundOn);
@@ -2256,6 +2294,8 @@
       state.elapsedBeforePauseMs = 0;
       state.targetDurationMs = 0;
       state.phase = 'QUESTION_REVEAL';
+      syncBgmVolume();
+      if (state.musicOn) startBgmIfAllowed();
 
       showView('game');
       syncSetupUI();
@@ -2479,6 +2519,7 @@
     function triggerTimeUp(finalElapsedMs) {
       clearActiveLoops();
       state.phase = 'TIME_UP';
+      syncBgmVolume();
       document.body.classList.add('time-up-bg');
 
       els.clockShell.classList.remove('running');
@@ -2776,6 +2817,23 @@
     }
 
     // Event bindings
+    document.addEventListener('pointerdown', () => {
+      if (!bgmStartedOnce && state.musicOn) {
+        startBgmIfAllowed();
+      }
+    }, { once: false });
+
+    els.musicToggleBtn.addEventListener('click', () => {
+      state.musicOn = !state.musicOn;
+      saveState();
+      syncSetupUI();
+      if (state.musicOn) {
+        startBgmIfAllowed();
+      } else {
+        pauseBgm();
+      }
+    });
+
     els.soundToggleBtn.addEventListener('click', () => {
       state.soundOn = !state.soundOn;
       saveState();
