@@ -1642,6 +1642,13 @@
           <span>Include <strong>WILD</strong> (Any Letter, higher odds)</span>
         </label>
         <div class="field-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <label class="field-label" for="musicVolumeSlider">Music Volume</label>
+            <span id="musicVolumeValue" style="font-size:0.88rem;font-weight:900;color:#111111;">12%</span>
+          </div>
+          <input id="musicVolumeSlider" type="range" min="0" max="100" step="1" value="12" style="width:100%;accent-color:#ef4444;cursor:pointer;" />
+        </div>
+        <div class="field-box">
           <span class="field-label">Clock Sound (Optional Audio File)</span>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <label class="secondary-btn" style="padding:8px 14px;font-size:0.84rem;cursor:pointer;">
@@ -1765,6 +1772,7 @@
       includeWild: true,
       soundOn: true,
       musicOn: true,
+      musicVolume: 0.12,
 
       // Runtime state
       phase: 'SETUP', // SETUP | QUESTION_REVEAL | LETTER_SPIN | READY | RUNNING | PAUSED | TIME_UP
@@ -1876,6 +1884,8 @@
       modalMaxInput: document.getElementById('modalMaxInput'),
       modalExcludeHardInput: document.getElementById('modalExcludeHardInput'),
       modalIncludeWildInput: document.getElementById('modalIncludeWildInput'),
+      musicVolumeSlider: document.getElementById('musicVolumeSlider'),
+      musicVolumeValue: document.getElementById('musicVolumeValue'),
       customTickInput: document.getElementById('customTickInput'),
       clearCustomTickBtn: document.getElementById('clearCustomTickBtn'),
       customTickStatus: document.getElementById('customTickStatus'),
@@ -1897,12 +1907,17 @@
     const bgmAudio = new Audio('audio/bgm.mp3');
     bgmAudio.loop = true;
     bgmAudio.preload = 'auto';
-    bgmAudio.volume = 0.28;
+    bgmAudio.volume = 0.12;
     let bgmStartedOnce = false;
+
+    function getTargetBgmVolume() {
+      const base = clamp(state.musicVolume, 0, 1);
+      return state.phase === 'TIME_UP' ? base * 0.35 : base;
+    }
 
     function startBgmIfAllowed() {
       if (!state.musicOn) return;
-      bgmAudio.volume = state.phase === 'TIME_UP' ? 0.1 : 0.28;
+      bgmAudio.volume = getTargetBgmVolume();
       bgmAudio.play().then(() => {
         bgmStartedOnce = true;
       }).catch(() => {});
@@ -1913,7 +1928,7 @@
     }
 
     function syncBgmVolume() {
-      bgmAudio.volume = state.phase === 'TIME_UP' ? 0.1 : 0.28;
+      bgmAudio.volume = getTargetBgmVolume();
     }
 
     // Audio Engine (Web Audio API - zero external files)
@@ -2026,7 +2041,7 @@
       filter.Q.setValueAtTime(2.8, now);
 
       const gain = audioCtx.createGain();
-      gain.gain.setValueAtTime(isTick ? 0.34 : 0.28, now);
+      gain.gain.setValueAtTime(isTick ? 0.56 : 0.46, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
 
       noise.connect(filter);
@@ -2035,7 +2050,7 @@
       noise.start(now);
 
       // Subtle wooden body resonance
-      playTone(isTick ? 1180 : 880, 0.022, 'triangle', 0.03);
+      playTone(isTick ? 1180 : 880, 0.022, 'triangle', 0.06);
     }
 
     let alarmBeepTimeouts = [];
@@ -2068,8 +2083,8 @@
       osc2.frequency.setValueAtTime(2065, now);
 
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.075, now + 0.008);
-      gain.gain.setValueAtTime(0.075, now + 0.068);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.008);
+      gain.gain.setValueAtTime(0.14, now + 0.068);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.088);
 
       osc.connect(gain);
@@ -2115,6 +2130,7 @@
         if (typeof parsed.includeWild === 'boolean') state.includeWild = parsed.includeWild;
         if (typeof parsed.soundOn === 'boolean') state.soundOn = parsed.soundOn;
         if (typeof parsed.musicOn === 'boolean') state.musicOn = parsed.musicOn;
+        if (typeof parsed.musicVolume === 'number') state.musicVolume = clamp(parsed.musicVolume, 0, 1);
         if (Array.isArray(parsed.students)) {
           state.students = parsed.students
             .filter(s => s && typeof s.name === 'string' && s.name.trim() && typeof s.points === 'number' && s.points > 0)
@@ -2133,6 +2149,7 @@
           includeWild: state.includeWild,
           soundOn: state.soundOn,
           musicOn: state.musicOn,
+          musicVolume: state.musicVolume,
           students: state.students
         }));
       } catch (_) {}
@@ -2809,6 +2826,9 @@
       els.modalMaxInput.value = state.maxSeconds;
       els.modalExcludeHardInput.checked = state.excludeHard;
       els.modalIncludeWildInput.checked = state.includeWild;
+      const volPct = Math.round(clamp(state.musicVolume, 0, 1) * 100);
+      els.musicVolumeSlider.value = String(volPct);
+      els.musicVolumeValue.textContent = `${volPct}%`;
       els.settingsModal.classList.add('open');
     }
 
@@ -3003,6 +3023,14 @@
       els.customAlarmStatus.textContent = 'Using built-in digital clock beep-beep-beep-beep';
       els.clearCustomAlarmBtn.style.display = 'none';
       showToast('Reset to built-in digital alarm.');
+    });
+
+    els.musicVolumeSlider.addEventListener('input', () => {
+      const pct = clamp(parseInt(els.musicVolumeSlider.value, 10) || 0, 0, 100);
+      state.musicVolume = pct / 100;
+      els.musicVolumeValue.textContent = `${pct}%`;
+      syncBgmVolume();
+      saveState();
     });
 
     els.saveSettingsBtn.addEventListener('click', () => {
