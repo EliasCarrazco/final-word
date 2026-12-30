@@ -1279,6 +1279,76 @@
       align-items: center;
     }
 
+    .rules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rule-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: rgba(254, 249, 195, 0.88);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 11px 13px;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .rule-num {
+      flex: 0 0 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 3px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      display: grid;
+      place-items: center;
+      font-family: "Bangers", "Impact", "Arial Black", sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      background: #38bdf8;
+    }
+
+    .rule-step:nth-child(2) .rule-num { background: #fde047; }
+    .rule-step:nth-child(3) .rule-num { background: #34d399; }
+    .rule-step:nth-child(4) .rule-num { background: #ef4444; color: #ffffff; }
+    .rule-step:nth-child(5) .rule-num { background: #a78bfa; color: #ffffff; }
+
+    .rule-content {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .rule-title {
+      font-family: "Bangers", "Impact", "Arial Black", sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: 0.05em;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .rule-desc {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.35;
+    }
+
+    .rules-tips {
+      background: rgba(224, 242, 254, 0.9);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 11px 14px;
+      box-shadow: 3px 3px 0 var(--ink);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
     .pause-actions {
       display: flex;
       flex-direction: column;
@@ -1413,6 +1483,10 @@
           <span id="soundIcon">🔊</span>
           <span class="header-label" id="soundLabel">Sound ON</span>
         </button>
+        <button id="howToPlayBtn" class="icon-btn" type="button" title="How to Play Rules">
+          <span>❓</span>
+          <span class="header-label">How to Play</span>
+        </button>
         <button id="scoresBtn" class="icon-btn" type="button" title="Student Leaderboard">
           <span>🏆</span>
           <span class="header-label">Scores</span>
@@ -1477,10 +1551,13 @@
             </div>
           </div>
 
-          <button id="playGameBtn" class="primary-btn" type="button">
-            <span>Reveal First Question</span>
-            <span aria-hidden="true">→</span>
-          </button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+            <button id="playGameBtn" class="primary-btn" style="flex:1 1 260px;" type="button">
+              <span>Reveal First Question</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button id="setupHowToPlayBtn" class="secondary-btn" type="button">❓ How to Play</button>
+          </div>
         </div>
       </section>
 
@@ -1721,6 +1798,61 @@
     </div>
   </div>
 
+  <!-- HOW TO PLAY MODAL -->
+  <div id="howToPlayModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="howToPlayTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="howToPlayTitle" class="modal-title">How to Play — Final Word</h2>
+        <button id="closeHowToPlayBtn" class="modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="rules-list">
+          <div class="rule-step">
+            <div class="rule-num">1</div>
+            <div class="rule-content">
+              <div class="rule-title">Set the Hidden Clock Range</div>
+              <div class="rule-desc">Choose your <strong>Starting Time (Min)</strong> and <strong>Max Time</strong> before starting (for example, 20s to 45s). Each round picks a secret random duration between those two times.</div>
+            </div>
+          </div>
+          <div class="rule-step">
+            <div class="rule-num">2</div>
+            <div class="rule-content">
+              <div class="rule-title">Reveal the Question & Spin the Letter</div>
+              <div class="rule-desc">A random category prompt appears first. Next, the letter card spins for 3 seconds and locks onto a random letter—or a green <strong>WILD</strong> card, which means <em>any</em> starting letter counts!</div>
+            </div>
+          </div>
+          <div class="rule-step">
+            <div class="rule-num">3</div>
+            <div class="rule-content">
+              <div class="rule-title">Start Round & Beat the Mystery Clock</div>
+              <div class="rule-desc">Click <strong>Start Round</strong> when players are ready. The analog clock hands spin erratically so nobody knows how much time is left. Players race to say valid answers matching both the category and the letter—no repeats!</div>
+            </div>
+          </div>
+          <div class="rule-step">
+            <div class="rule-num">4</div>
+            <div class="rule-content">
+              <div class="rule-title">Win with the Final Word</div>
+              <div class="rule-desc">When the clock flashes red and the alarm beeps, the turn ends immediately. Whoever shouted the <strong>last valid answer</strong> before the alarm wins the round!</div>
+            </div>
+          </div>
+          <div class="rule-step">
+            <div class="rule-num">5</div>
+            <div class="rule-content">
+              <div class="rule-title">Add Winners to the Leaderboard</div>
+              <div class="rule-desc">Type the winner's name when time runs out to add them starting at <strong>1 point</strong>, or tap an existing name chip to add <strong>+1</strong>. Highest scores automatically stay on top!</div>
+            </div>
+          </div>
+        </div>
+        <div class="rules-tips">
+          <strong>Host Tips:</strong> Press <strong>Space</strong> or <strong>Enter</strong> to start the round / jump to the next round, and <strong>Esc</strong> to pause. Manage or upload your own <code>.txt</code> question list under <strong>Questions</strong>, and adjust music volume under <strong>Settings</strong>.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="doneHowToPlayBtn" class="primary-btn" style="padding:10px 26px;font-size:1.1rem;border-radius:12px;" type="button">Got It!</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1816,6 +1948,11 @@
       soundToggleBtn: document.getElementById('soundToggleBtn'),
       soundIcon: document.getElementById('soundIcon'),
       soundLabel: document.getElementById('soundLabel'),
+      howToPlayBtn: document.getElementById('howToPlayBtn'),
+      setupHowToPlayBtn: document.getElementById('setupHowToPlayBtn'),
+      howToPlayModal: document.getElementById('howToPlayModal'),
+      closeHowToPlayBtn: document.getElementById('closeHowToPlayBtn'),
+      doneHowToPlayBtn: document.getElementById('doneHowToPlayBtn'),
       scoresBtn: document.getElementById('scoresBtn'),
       scoresCountBadge: document.getElementById('scoresCountBadge'),
       stageLayout: document.querySelector('.stage-layout'),
@@ -2748,6 +2885,14 @@
       });
     }
 
+    function openHowToPlayModal() {
+      els.howToPlayModal.classList.add('open');
+    }
+
+    function closeHowToPlayModal() {
+      els.howToPlayModal.classList.remove('open');
+    }
+
     function openScoresModal() {
       renderScores();
       els.scoresModal.classList.add('open');
@@ -2865,6 +3010,11 @@
         pauseCustomTickAudio();
       }
     });
+
+    els.howToPlayBtn.addEventListener('click', openHowToPlayModal);
+    els.setupHowToPlayBtn.addEventListener('click', openHowToPlayModal);
+    els.closeHowToPlayBtn.addEventListener('click', closeHowToPlayModal);
+    els.doneHowToPlayBtn.addEventListener('click', closeHowToPlayModal);
 
     els.scoresBtn.addEventListener('click', openScoresModal);
     els.closeScoresBtn.addEventListener('click', closeScoresModal);
@@ -3097,7 +3247,7 @@
     els.mainMenuBtn.addEventListener('click', goToMainMenu);
 
     // Close modals when clicking backdrop
-    [els.questionsModal, els.settingsModal, els.scoresModal].forEach((backdrop) => {
+    [els.howToPlayModal, els.questionsModal, els.settingsModal, els.scoresModal].forEach((backdrop) => {
       backdrop.addEventListener('click', (e) => {
         if (e.target === backdrop) backdrop.classList.remove('open');
       });
@@ -3110,6 +3260,10 @@
       if (e.key === 'Escape') {
         if (els.questionsModal.classList.contains('open')) {
           closeQuestionsModal();
+          return;
+        }
+        if (els.howToPlayModal.classList.contains('open')) {
+          closeHowToPlayModal();
           return;
         }
         if (els.scoresModal.classList.contains('open')) {
@@ -3130,7 +3284,7 @@
       }
 
       if (e.key === ' ' || e.key === 'Enter') {
-        if (els.scoresModal.classList.contains('open') || els.questionsModal.classList.contains('open') || els.settingsModal.classList.contains('open') || els.pauseModal.classList.contains('open')) {
+        if (els.howToPlayModal.classList.contains('open') || els.scoresModal.classList.contains('open') || els.questionsModal.classList.contains('open') || els.settingsModal.classList.contains('open') || els.pauseModal.classList.contains('open')) {
           return;
         }
         if (state.phase === 'READY') {
