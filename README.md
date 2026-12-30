@@ -1,6 +1,8 @@
 # Final Word
 https://eliascarrazco.github.io/final-word/
 
+How to play page.
+
 A 1950s comic-style mystery clock party game with looping background music (`audio/bgm.mp3`).
 
 ## Features
